@@ -11,6 +11,9 @@ spring:
     enabled: true
   lifecycle:
     timeout-per-shutdown-phase: 25s
+  jackson:
+    # 응답 시각을 +09:00 오프셋으로 직렬화 (Q6). DB의 timestamptz는 JDBC에서 UTC로 읽힌다
+    time-zone: Asia/Seoul
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml
