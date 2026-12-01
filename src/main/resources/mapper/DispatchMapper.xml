@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- PRD 6.2·6.3의 SQL 그대로. 상태 값은 리터럴, 시각은 DB now(). RETURNING 문은 select로 받고 1차 캐시를 쓰지 않는다 -->
+<mapper namespace="com.example.notification.mapper.DispatchMapper">
+
+    <select id="pick" resultType="com.example.notification.mapper.PickedNotification" flushCache="true" useCache="false">
+        UPDATE notification
+           SET status = 'PROCESSING', lock_token = gen_random_uuid(), locked_by = #{serverId},
+               locked_until = now() + make_interval(secs => #{leaseSeconds})
+         WHERE id IN (SELECT id FROM notification
+                       WHERE status = 'PENDING' AND channel = #{channel} AND next_attempt_at &lt;= now()
+                         AND NOT EXISTS (SELECT 1 FROM channel_control c WHERE c.channel = #{channel} AND c.paused)
+                       ORDER BY next_attempt_at
+                       LIMIT #{limit}
+                       FOR UPDATE SKIP LOCKED)
+        RETURNING id, lock_token, recipient, title, body
+    </select>
+
+    <select id="claim" resultType="java.lang.Integer" flushCache="true" useCache="false">
+        UPDATE notification
+           SET locked_until = now() + make_interval(secs => #{leaseSeconds}), attempt_count = attempt_count + 1
+         WHERE id = #{id} AND lock_token = #{lockToken} AND status = 'PROCESSING'
+        RETURNING attempt_count
+    </select>
+
+    <select id="insertAttempt" resultType="int" flushCache="true" useCache="false">
+        INSERT INTO notification_attempt (notification_id, attempt_no, started_at)
+        SELECT #{id}, COALESCE(MAX(attempt_no), 0) + 1, now()
+          FROM notification_attempt WHERE notification_id = #{id}
+        RETURNING attempt_no
+    </select>
+
+    <update id="finishAttempt">
+        UPDATE notification_attempt
+           SET result = #{result}, error_code = #{errorCode, jdbcType=VARCHAR}, finished_at = now()
+         WHERE notification_id = #{id} AND attempt_no = #{attemptNo}
+    </update>
+
+    <update id="recordResult">
+        UPDATE notification
+           SET status = #{nextStatus},
+               next_attempt_at = CASE WHEN #{retryDelaySeconds, jdbcType=INTEGER}::int IS NULL THEN next_attempt_at
+                                      ELSE now() + make_interval(secs => #{retryDelaySeconds, jdbcType=INTEGER}) END,
+               lock_token = NULL, locked_by = NULL, locked_until = NULL
+         WHERE id = #{id} AND lock_token = #{lockToken} AND status = 'PROCESSING'
+    </update>
+
+    <update id="revertForAuthError">
+        UPDATE notification
+           SET status = 'PENDING', next_attempt_at = now(), attempt_count = attempt_count - 1,
+               lock_token = NULL, locked_by = NULL, locked_until = NULL
+         WHERE id = #{id} AND lock_token = #{lockToken} AND status = 'PROCESSING'
+    </update>
+
+    <update id="pauseChannel">
+        INSERT INTO channel_control (channel, paused, reason, paused_at)
+        VALUES (#{channel}, true, 'AUTH_ERROR ' || #{errorCode}, now())
+        ON CONFLICT (channel) DO UPDATE
+           SET paused = true, reason = EXCLUDED.reason, paused_at = EXCLUDED.paused_at
+         WHERE channel_control.paused = false
+    </update>
+</mapper>
