@@ -25,3 +25,10 @@ management:
     web:
       exposure:
         include: health
+
+notification:
+  vendor:
+    sms:
+      base-url: http://localhost:9090
+      connect-timeout: 2s
+      read-timeout: 20s

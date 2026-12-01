@@ -20,6 +20,7 @@ repositories {
 // Spring Boot BOM이 관리하지 않는 라이브러리 버전 (PRD 3장: build.gradle에 고정)
 ext {
     mybatisStarterVersion = '3.0.5'
+    wiremockVersion = '3.13.2'
 }
 
 dependencies {
@@ -35,6 +36,8 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
     testImplementation 'org.testcontainers:postgresql'
     testImplementation 'org.testcontainers:junit-jupiter'
+    // standalone: Jetty를 내부에 숨겨 Spring Boot와 충돌하지 않는다 (PRD 3장)
+    testImplementation "org.wiremock:wiremock-standalone:${wiremockVersion}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
