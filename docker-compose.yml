@@ -1,8 +1,20 @@
+# docker compose up --build 한 줄로 PostgreSQL, 알림 서버 2대, 가짜 업체를 띄운다 (PRD 9.1)
+
+x-app: &app
+  build: .
+  image: notification-app:local
+
+x-app-env: &app-env
+  # 로컬 전용 값 (PRD 9.1: .env나 실제 비밀값을 커밋하지 않는다)
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notification
+  SPRING_DATASOURCE_USERNAME: notification
+  SPRING_DATASOURCE_PASSWORD: notification
+  NOTIFICATION_VENDOR_SMS_BASEURL: http://fake-vendor:9090
+
 services:
   postgres:
     image: postgres:16
     environment:
-      # 로컬 전용 값 (PRD 9.1: .env나 실제 비밀값을 커밋하지 않는다)
       POSTGRES_DB: notification
       POSTGRES_USER: notification
       POSTGRES_PASSWORD: notification
@@ -13,3 +25,39 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+
+  fake-vendor:
+    <<: *app
+    environment:
+      SPRING_PROFILES_ACTIVE: fake-vendor
+    ports:
+      - "9090:9090"
+
+  app1:
+    <<: *app
+    environment:
+      <<: *app-env
+      SERVER_ID: app1
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      fake-vendor:
+        condition: service_started
+    # 응답 타임아웃 20초 ≤ 종료 단계 25초 ≤ 30초 (Q7)
+    stop_grace_period: 30s
+
+  app2:
+    <<: *app
+    environment:
+      <<: *app-env
+      SERVER_ID: app2
+    ports:
+      - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      fake-vendor:
+        condition: service_started
+    stop_grace_period: 30s
