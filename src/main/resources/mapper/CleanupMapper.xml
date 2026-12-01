@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- PRD 6.5 SQL 그대로 + 로그용 RETURNING. 상태 값은 리터럴, 시각은 DB now() -->
+<mapper namespace="com.example.notification.mapper.CleanupMapper">
+
+    <select id="reclaimToUnknown" resultType="long" flushCache="true" useCache="false">
+        WITH lost AS (
+          UPDATE notification n
+             SET status = 'UNKNOWN', lock_token = NULL, locked_by = NULL, locked_until = NULL
+           WHERE n.status = 'PROCESSING' AND n.locked_until &lt; now()
+             AND EXISTS (SELECT 1 FROM notification_attempt a WHERE a.notification_id = n.id AND a.finished_at IS NULL)
+          RETURNING n.id
+        )
+        UPDATE notification_attempt
+           SET result = 'LEASE_EXPIRED', finished_at = now()
+         WHERE notification_id IN (SELECT id FROM lost) AND finished_at IS NULL
+        RETURNING notification_id
+    </select>
+
+    <select id="reclaimToPending" resultType="long" flushCache="true" useCache="false">
+        UPDATE notification n
+           SET status = 'PENDING', lock_token = NULL, locked_by = NULL, locked_until = NULL
+         WHERE n.status = 'PROCESSING' AND n.locked_until &lt; now()
+           AND NOT EXISTS (SELECT 1 FROM notification_attempt a WHERE a.notification_id = n.id AND a.finished_at IS NULL)
+        RETURNING n.id
+    </select>
+</mapper>

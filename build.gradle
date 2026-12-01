@@ -21,6 +21,7 @@ repositories {
 ext {
     mybatisStarterVersion = '3.0.5'
     wiremockVersion = '3.13.2'
+    shedlockVersion = '6.11.0'   // 7.x는 Spring 7(Boot 4) 대상 (R12)
 }
 
 dependencies {
@@ -28,6 +29,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation "org.mybatis.spring.boot:mybatis-spring-boot-starter:${mybatisStarterVersion}"
+    implementation "net.javacrumbs.shedlock:shedlock-spring:${shedlockVersion}"
+    implementation "net.javacrumbs.shedlock:shedlock-provider-jdbc-template:${shedlockVersion}"
     implementation 'org.flywaydb:flyway-core'
     implementation 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'
