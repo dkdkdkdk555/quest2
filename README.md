@@ -324,7 +324,7 @@ UPDATE channel_control SET paused = false WHERE channel = 'SMS';
 | 응답 시각 | `+09:00`(Asia/Seoul) 오프셋으로 직렬화 |
 | lock_token 발급 | 집기 UPDATE에서 행마다 `gen_random_uuid()` |
 | 표에 없는 응답 | 504를 뺀 5xx는 재시도. 판정할 수 없는 예외는 `RESPONSE_TIMEOUT`(`IO_ERROR`) → `UNKNOWN` |
-| 재시도 지터 | ±20% (여러 건이 같은 순간에 몰려 재시도하지 않게) |
+| 재시도 지터 | ±20% (여러 건이 같은 순간에 몰려 재시도하지 않게). 지터를 곱한 뒤 상한 5분으로 잘라 대기가 5분을 넘지 않는다 |
 | 정리 작업 락 | ShedLock 최대 25초·최소 10초 유지 (30초 주기, DB 시각 기준) |
 | 종료 대기 | 진행 중 발송은 응답 타임아웃(20초)까지 대기, Spring 종료 단계 25초, compose `stop_grace_period` 30초 |
 | 운영자 재발송 | `attempt_count`를 0으로 되돌림 |

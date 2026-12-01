@@ -19,7 +19,8 @@ import org.springframework.stereotype.Component;
  * AUTH_ERROR                           → 별도 경로 (되돌림 + 채널 중지)
  * </pre>
  *
- * 백오프: base × 2^(attempt_count − 1), 상한 max, 지터 ±jitter. 기본값이면 30초 → 1분 → 2분 → 4분.
+ * 백오프: base × 2^(attempt_count − 1)에 지터 ±jitter를 곱한 뒤 상한 max로 자른다.
+ * 지터를 먼저 곱해야 대기가 상한을 넘지 않는다. 기본값이면 30초 → 1분 → 2분 → 4분 (각 ±20%, 최대 5분).
  * 자바는 "몇 초 뒤"만 정하고, 시각 계산은 DB의 now()가 한다.
  */
 @Component
@@ -56,10 +57,11 @@ public class RetryPolicy {
     int backoffSeconds(int attemptCount) {
         double baseSeconds = backoff.base().toMillis() / 1000.0;
         double maxSeconds = backoff.max().toMillis() / 1000.0;
-        double delay = Math.min(baseSeconds * Math.pow(2, attemptCount - 1), maxSeconds);
+        double delay = baseSeconds * Math.pow(2, attemptCount - 1);
         // ThreadLocalRandom은 호출한 스레드의 것을 써야 하므로 기본 생성자에서는 매번 current()를 쓴다
         RandomGenerator r = random instanceof ThreadLocalRandom ? ThreadLocalRandom.current() : random;
         double factor = 1 + (r.nextDouble() * 2 - 1) * backoff.jitter();
-        return (int) Math.round(delay * factor);
+        // 지터를 곱한 뒤 상한으로 자른다. 반올림한 값도 상한(초 단위 내림)을 넘지 않게 정수로 비교한다
+        return (int) Math.min(Math.round(delay * factor), (long) Math.floor(maxSeconds));
     }
 }
