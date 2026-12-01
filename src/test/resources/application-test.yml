@@ -1,0 +1,18 @@
+# 테스트 설정 (PRD 8장: 백오프 0초, 응답 타임아웃 1초, 리스 짧게)
+# 자동 디스패처·정리 작업은 끈다. 캐시된 다른 컨텍스트의 백그라운드 작업이 테스트 데이터를 건드리지 않게,
+# 디스패처가 필요한 테스트는 ChannelDispatcher를 직접 만들어 시작·중지한다.
+notification:
+  server-id: test
+  dispatch:
+    enabled: false
+    poll-interval: 200ms
+    lease: 5s            # 응답 타임아웃(1초)보다 길어야 정상 호출이 회수되지 않는다
+    backoff:
+      base: 0s
+      max: 0s
+      jitter: 0
+  vendor:
+    sms:
+      read-timeout: 1s
+  cleanup:
+    enabled: false

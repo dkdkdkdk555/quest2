@@ -38,6 +38,7 @@ dependencies {
     testImplementation 'org.testcontainers:junit-jupiter'
     // standalone: Jetty를 내부에 숨겨 Spring Boot와 충돌하지 않는다 (PRD 3장)
     testImplementation "org.wiremock:wiremock-standalone:${wiremockVersion}"
+    testImplementation 'org.awaitility:awaitility'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

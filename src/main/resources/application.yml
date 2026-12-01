@@ -17,6 +17,7 @@ spring:
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml
+  type-handlers-package: com.example.notification.mapper.typehandler
   configuration:
     map-underscore-to-camel-case: true
 
@@ -27,6 +28,19 @@ management:
         include: health
 
 notification:
+  # 서버 ID. 없으면 호스트명 (PRD 6.1)
+  server-id: ${SERVER_ID:}
+  dispatch:
+    enabled: true
+    poll-interval: 1s
+    lease: 60s
+    max-attempts: 5
+    backoff:
+      base: 30s
+      max: 5m
+      jitter: 0.2
+    threads:
+      SMS: 22
   vendor:
     sms:
       base-url: http://localhost:9090
