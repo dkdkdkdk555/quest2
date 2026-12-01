@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: notification
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/notification}
+    username: ${SPRING_DATASOURCE_USERNAME:notification}
+    password: ${SPRING_DATASOURCE_PASSWORD:notification}
+    hikari:
+      maximum-pool-size: 22
+  flyway:
+    enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 25s
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
