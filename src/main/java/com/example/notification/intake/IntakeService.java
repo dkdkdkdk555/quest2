@@ -6,6 +6,7 @@ import com.example.notification.mapper.IdAndStatus;
 import com.example.notification.mapper.NewNotification;
 import com.example.notification.mapper.NotificationMapper;
 import java.util.Set;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 /**
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
  * 두 문장을 트랜잭션으로 묶지 않는다: 동시에 같은 키로 INSERT하면 늦은 쪽은 먼저 들어간 쪽이
  * 커밋될 때까지 기다린 뒤 DO NOTHING이 되고, 이어지는 SELECT(READ COMMITTED)가 그 행을 본다.
  */
+@Profile("!fake-vendor")
 @Service
 public class IntakeService {
 

@@ -1,0 +1,19 @@
+# 가짜 SMS 업체 (PRD 7장). 같은 애플리케이션을 이 프로필로 띄운 별도 프로세스다.
+# 디스패처·정리 작업·DB 연결을 켜지 않는다.
+server:
+  port: 9090
+
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+      - org.mybatis.spring.boot.autoconfigure.MybatisAutoConfiguration
+      - org.mybatis.spring.boot.autoconfigure.MybatisLanguageDriverAutoConfiguration
+
+notification:
+  dispatch:
+    enabled: false
+  cleanup:
+    enabled: false

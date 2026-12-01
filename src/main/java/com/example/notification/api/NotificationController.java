@@ -6,6 +6,7 @@ import com.example.notification.mapper.NewNotification;
 import com.example.notification.mapper.NotificationMapper;
 import com.example.notification.mapper.NotificationRow;
 import jakarta.validation.Valid;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /** 발송 요청 접수·상태 조회 API (PRD 5장). */
+@Profile("!fake-vendor")
 @RestController
 @RequestMapping("/notifications")
 public class NotificationController {
