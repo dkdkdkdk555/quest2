@@ -1,8 +1,8 @@
 # 진행 상황
 
 - 마지막 갱신: 2026-12-02
-- 현재 단계: **M4 완료**, M5 착수 전
-- 다음 작업: [M5](plan/M5.md) 1번부터
+- 현재 단계: **전체 완료** (M0~M5)
+- 다음 작업: 없음
 
 상태 표기: ⬜ 대기 · 🔄 진행 중 · ✅ 완료 · ⛔ 막힘
 
@@ -17,7 +17,7 @@
 | M2 | 업체 클라이언트, 응답 분류기, 가짜 업체 | ✅ | T9 통과, 가짜 업체 단독 실행 확인 | 2026-12-02 | `87e71df` `cb26092` `ecaaa75` |
 | M3 | 디스패처·발송 워커·재시도·401/403 | ✅ | T2·T3·T4·T5·T7·T8·T10 통과 | 2026-12-02 | `b0133a3` `8bd5121` `f740889` `a1c876e` `cfdc58f` `a442955` |
 | M4 | 정리 작업 + ShedLock | ✅ | T6 통과 | 2026-12-02 | `3bd6ac4` |
-| M5 | compose 완성, README, 시연 검증 | ⬜ | `docker compose up --build`로 9.2 시연 동작 | | |
+| M5 | compose 완성, README, 시연 검증 | ✅ | `docker compose up --build`로 9.2 시연 동작 | 2026-12-02 | `045f9a2` `d1d27dd` |
 
 ## 테스트
 
@@ -70,6 +70,7 @@
 
 | 날짜 | 내용 |
 |---|---|
+| 2026-12-02 | M5 완료: `docker compose up --build`로 4개 서비스 기동, Flyway는 app2만 적용·app1은 up to date(R10). 시연 1~7 실제 실행: 중복 접수 같은 id, 재시도 이력, 두 서버 분담(app1 76·app2 44 / 깨끗한 재기동에서 8·22), forcedStatus=500 → 31·61·125·237초 간격 5회 후 FAILED, timeoutRate=1 → UNKNOWN, stats 수신자 123명 모두 1회, UNKNOWN 재발송 → SENT(attempt_no 2), 401 → 채널 중지·PENDING·attempt_count 0 → 해제 후 SENT. `docker compose stop app1`이 진행 중 호출을 20초 기다려 UNKNOWN 기록 후 종료. `./gradlew test` 77건 통과. 메모: zsh에서는 `$i:s`가 수정자로 해석되어 README 예시는 `${i}`·xargs 사용 |
 | 2026-12-02 | M4 완료: `./gradlew test` 전체 통과(T6 + 스케줄·ShedLock 락 10초 유지 확인). 로컬 앱 2대(local1·local2)에서 리스 만료 2건이 26초 만에 회수(열린 시도 → UNKNOWN+LEASE_EXPIRED, 없음 → PENDING), 회수 로그는 한 대에서만. 구현 메모: ShedLock 설정(`ShedLockConfig`)과 스케줄(`CleanupJob`)은 별도 클래스. shedlock.locked_by는 ShedLock 기본값인 호스트명 |
 | 2026-12-02 | M3 완료: `./gradlew test` 테스트 클래스 18개 전체 통과(T2·T3·T4·T5·T7·T8·T10 + 재시도 정책·자동 기동·종료 대기). T4·종료 테스트 3회 재실행 통과, T4 분담 154/146. 로컬(postgres+가짜 업체+앱) 10건 → 모두 SENT, 재시도 이력(30초·72초 백오프), stats 수신자별 1. 구현 메모: 테스트는 test 프로필에서 자동 디스패처를 끄고 ChannelDispatcher를 직접 시작·중지(캐시된 컨텍스트 간섭 방지). 401·403 처리·종료 처리 코드는 디스패처 커밋에 함께 들어감 |
 | 2026-12-02 | M2 완료: `./gradlew test` 53건 통과(T9 24건, WireMock 클라이언트 5건, 가짜 업체 7건 추가). 가짜 업체 단독 실행(postgres 없음): health UP, 기본 설정 20회 중 503 3회, `forcedStatus=500` 적용, stats는 200만 17건 집계 |
